@@ -42,16 +42,78 @@ app 폴더는 라우팅 목적으로만 사용하고, 이외의 폴더는 루트
 ```
 
 ## 기능 분할 설계(Feature-Sliced Design, FSD) 아키텍처
-FSD 는 애플리케이션을 기능 단위로 프로젝트를 구조화하는 방법론이다. 각 기능들을 독립적인 슬라이스로 나누어 관리하여 코드의 가독성과 유지보수성을 향상시킬 수 있다는 장점이 있다. 하지만 다른 아키텍처들에 비해 진입 장벽이 높고, 팀원들이 이 개념을 숙지하고 있어야한다.
-소규모 프로젝트에서는 오히려 복잡성을 증가시킬 수 있으므로 대규모 프로젝트에서 폴더 관리를 위해 사용하는 것이 좋다.
+FSD 는 애플리케이션을 기능 단위로 프로젝트를 구조화하는 방법론이다. 각 기능들을 독립적인 슬라이스로 나누어 관리하여 코드의 가독성과 유지보수성을 향상시킬 수 있다는 장점이 있다. 하지만 다른 아키텍처들에 비해 진입 장벽이 높고, 팀원들이 이 개념을 숙지하고 있어야한다.<br/><br/>
+소규모 프로젝트에서는 오히려 복잡성을 증가시킬 수 있으므로 대규모 프로젝트에서 폴더 관리를 위해 사용하는 것이 좋다.<br/>
 
 ### FSD 구성요소
 ![image](https://github.com/user-attachments/assets/a1c8060c-6dfe-4837-942e-18d281153930)
 
-- 최상위 디렉토리 Layers
-  - app
-  - 
-  - 
-  - 
-  - 
-  - 
+> **최상위 디렉토리 `Layers`**
+```
+📁 src/
+  ├── 📁 app/
+  ├── _📁 processes/ (사용하지 않음)_
+  ├── 📁 pages/
+  ├── 📁 widgets/
+  ├── 📁 features/
+  ├── 📁 entities/
+  ├── 📁 shared/
+```
+- **app** : 애플리케이션의 진입점.
+  - 프로바이더, 라우터, 전역 스타일, 전역 타입 선언 등
+  - `src/app/index.tsx`, `src/app/store.ts`, `src/app/routes.ts`
+- **pages** : 라우팅 페이지
+- **widgets** : 독립적인 기능 및 재사용 가능한 UI
+  - `src/widgets/Header`, `src/widgets/AdBlock`, `src/widgets/ProductList`, `src/widgets/ProductDetails`
+- **features**(선택적) : 기능 구현과 관련
+  - 좋아요 기능, 리뷰 작성 기능 등
+  - `src/features/LoginForm`, `src/features/product/SortByDropDown`, `src/features/ChangeTheme`, `src/features/AddToWishlist`
+- **entities**(선택적) : 도메인 객체와 관련된 로직
+  - 사용자, 리뷰, 댓글 등
+  - `src/entities/product/ProductCard/`
+- **shared** : 비즈니스 로직에 종속되지 않은 프로젝트 전반에서 사용되는 재사용 가능한 컴포넌트 및 유틸리티
+  - axios 설정, 애플리케이션 설정 등
+  - `src/shared/ui/Button`
+<br/>
+
+![image](https://github.com/user-attachments/assets/d985b53c-3990-4cd1-a045-2ee994aede8e)<br/>
+기능 분할 설계는 계층 구조를 이루고 있다.<br/>
+상위 레이어에서는 하위 레이어를 import 할 수 있지만, 하위 레이어에서는 상위 레이어의 기능을 import 해서 사용할 수 없다.<br/><br/>
+예를 들어서 entities 레이어는 features 레이어의 기능을 사용할 수 없다.<br/>
+이에반해 shared 레이어는 어떤 레이어의 기능을 사용할 수 없지만 모든 레이어에서 사용된다. 즉, 계층 구조가 낮을 수록 더 많은 곳에서 사용된다.<br/>
+
+> 도메인별로 그룹화하는 `Slice `
+
+각 레이어에는 슬라이스라는 하위 디렉토리가 있다. 슬라이스는 비즈니스 도메인 별로 그룹화한다.<br/>
+슬라이스는 디렉토리 내에서 그룹을 지을 수는 있지만 다른 슬라이스와 참조되어선 안 된다.<br/>
+
+```
+📁 src/
+  ├── 📁 app/
+  ├── 📁 pages/
+       ├── 📁 home/
+       ├── 📁 profile/
+  ├── 📁 widgets/
+       ├── 📁 header/
+       ├── 📁 productList/
+       ├── 📁 catalog/
+  ├── 📁 features/
+       ├── 📁 user/
+       ├── 📁 auth/
+       ├── 📁 favorites/
+  ├── 📁 entities/
+       ├── 📁 user/
+       ├── 📁 product/
+  ├── 📁 shared/
+       ├── 📁 hooks/
+       ├── 📁 utils/
+```
+<br/>
+
+> 슬라이스 내의 코드 세분화하는 `Segments`
+세그먼트는 슬라이스 내부 코드를 목적에 따라 세분화한 것이다.
+- ui
+- model
+- api
+- lib
+- config
